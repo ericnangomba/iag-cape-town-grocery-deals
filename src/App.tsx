@@ -154,9 +154,9 @@ export function App(){
  <div className="market-image">{photo?<img src={base+'pack-photos/'+photo.file} alt={`${o.title}, ${o.size}`} width={240} height={175} loading="lazy"/>:
  <a href={o.source} target="_blank" rel="noreferrer" className="market-photo-link"><Icon name="bag" size={32}/>View retailer photo<small>Catalogue p. {o.cataloguePage}</small></a>}
  {count>1&&<span className="market-compare-tag">{count} stores</span>}</div>
- <div className="market-detail"><p className="market-label">{o.category} <span>· {o.size}</span></p><h3>{o.title}</h3>
- <div className="market-cost"><div>{o.count>1&&<small className="market-unit">{money(Math.round(unit(o)))} per pack</small>}<strong>{money(o.price)}</strong><small>{o.count>1?` / ${o.count} packs`:' each'}</small></div>{logo}</div>
- {count>1&&<div className="market-mini-compare" aria-label="Compared store prices">{[...new Map([...all].reverse().map(x=>[x.shop,x])).values()].sort(byPrice).slice(0,3).map(x=><span key={x.shop} title={x.shop}><ShopMark shop={x.shop}/><b>{money(x.price)}{x.count>1?` / ${x.count}`:''}</b>{x.loyalty&&<small>Card needed</small>}</span>)}</div>}
+ <div className="market-detail"><div className="market-brand-row" aria-label={`Featured offer from ${o.shop}`}>{logo}</div><p className="market-label">{o.category} <span>· {o.size}</span></p><h3>{o.title}</h3>
+ <div className="market-cost"><div>{o.count>1&&<small className="market-unit">{money(Math.round(unit(o)))} per pack</small>}<strong>{money(o.price)}</strong><small>{o.count>1?` / ${o.count} packs`:' each'}</small></div></div>
+ {count>1&&<div className="market-mini-compare" aria-label="Compared store prices">{[...new Map([...all].reverse().map(x=>[x.shop,x])).values()].sort(byPrice).slice(0,3).map(x=><div key={x.shop} className="market-compare-row"><ShopMark shop={x.shop}/><div className="market-compare-amount"><b>{money(x.price)}{x.count>1?` / ${x.count}`:''}</b>{x.loyalty&&<small>Card needed</small>}</div></div>)}</div>}
  <p className="market-terms">{o.loyalty?<b>{o.loyalty}</b>:o.count>1?<b>Multi-buy required</b>:'Advertised offer'} <span>· Ends {shortDate(o.to)}</span></p>
  <div className="market-card-actions"><button type="button" className="market-offer-toggle" onClick={()=>setExpanded(open?'':key)} aria-expanded={open}>{open?'Hide details':count>1?'Compare stores':'Offer details'}<Icon name="arrow" size={15}/></button><button type="button" className="market-add" onClick={()=>change(o.id,o.count)} aria-label={`Add ${o.count} pack(s) of ${o.title} to basket`}><Icon name="plus" size={17}/></button></div>
  {open&&<div className="market-expanded">{all.map(x=><div key={x.id}><div><ShopMark shop={x.shop}/><strong>{money(x.price)}{x.count>1?` / ${x.count}`:''}</strong></div><small>{x.loyalty?`${x.loyalty} required. `:''}{x.scope}</small><a href={x.source} rel="noreferrer" target="_blank">View source · p. {x.cataloguePage}</a>{x.id!==o.id&&<button type="button" onClick={()=>change(x.id,x.count)}>Add offer</button>}</div>)}
@@ -189,3 +189,4 @@ export function App(){
  </main><footer className="market-footer"><div className="family-wrap">IAG Cape Town Grocery Deals · Independent of the retailers listed.</div></footer></>;
 }
 const ticks=(n:number)=>`${n} current ${n===1?'offer':'offers'}`;
+
