@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth';
-import { waitUntil } from '@vercel/functions';
+import { AsyncLocalStorage } from 'node:async_hooks';
+export const requestTasks=new AsyncLocalStorage<(work:Promise<void>)=>void>();
 import pg from 'pg';
 
 export function config(env=process.env) {
@@ -25,8 +26,10 @@ export function connect(setting:ReturnType<typeof config>,mailer?:Mailer){
      if(!r.ok)throw Error('Email delivery request failed');
    };
    if(mailer)return send();
-   waitUntil(send().catch(()=>console.error('Account email provider rejected a request')));
-   return Promise.resolve();
+   const work=send().catch(()=>console.error('Account email provider rejected a request'));
+   const schedule=requestTasks.getStore();
+   if(schedule){schedule(work);return Promise.resolve();}
+   return work;
  }
  const options = {
    appName:'IAG Cape Town Grocery Deals',
@@ -45,7 +48,7 @@ export function connect(setting:ReturnType<typeof config>,mailer?:Mailer){
      '/sign-up/email':{window:300,max:5},'/sign-in/email':{window:60,max:8},
      '/send-verification-email':{window:300,max:4},'/request-password-reset':{window:300,max:4},
    }},
-   advanced:{useSecureCookies:setting.origin.startsWith('https:'),cookiePrefix:'iag-grocery'},
+   advanced:{useSecureCookies:setting.origin.startsWith('https:'),cookiePrefix:'iag-grocery',ipAddress:{ipAddressHeaders:['x-iag-client-ip']}},
  };
  return {pool,options,auth:betterAuth(options)};
 }

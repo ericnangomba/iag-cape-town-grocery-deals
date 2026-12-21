@@ -12,11 +12,11 @@ npm run preview
 
 The static preview is guest-only. Full account testing uses the actual PostgreSQL access and Better Auth implementation: point `IAG_TEST_DATABASE_URL` at a **disposable local database named iag_accounts_test**, then run `npm run test:accounts`. That suite sends account emails into an in-process test sink only. Do not run it against a hosted or operational database.
 
-## Production accounts: Vercel + Neon
+## Production accounts: Netlify + Neon
 
 1. Use a separate Neon database or empty branch with no inherited household records. Rotate any exposed Neon role, check the project ID, and restart the affected compute when safe to close old sessions. Never commit or paste a connection string. Use a **direct**, TLS-verified migration connection from a private operator session; use a distinct, limited application login for the runtime.
 2. Set `BETTER_AUTH_URL` to the exact HTTPS app origin, with no trailing slash. Generate a fresh randomly generated Better Auth secret (at least 32 characters). Set `RESEND_API_KEY` and `AUTH_MAIL_FROM` to an authorized sending key and verified sender. Do not use `VITE_*` for any of these.
-3. Run `npm run db:migrate` from the private operator shell, with the above settings and `MIGRATION_DATABASE_URL` set to the migration role's URL. On Neon, both URLs should contain `sslmode=verify-full`. The migration creates the Better Auth tables and the household table. The migration URL belongs in the private operator shell only, never in Vercel. Verify the migration on its own branch before pointing a production function at it.
+3. Run `npm run db:migrate` from the private operator shell, with the above settings and `MIGRATION_DATABASE_URL` set to the migration role's URL. On Neon, both URLs should contain `sslmode=verify-full`. The migration creates the Better Auth tables and the household table. The migration URL belongs in the private operator shell only, never in Netlify. Verify the migration on its own branch before pointing a production function at it.
 4. As schema owner, grant the separate `iag_app_runtime` role only these privileges (change the role name if yours differs):
 
 ```sql
@@ -27,8 +27,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
 TO iag_app_runtime;
 ```
 
-5. Set **only** the runtime-role `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY` and `AUTH_MAIL_FROM` in Vercel Production. Redeploy. Verify a real test delivery, private savings on a second browser, guest access after sign-out and password reset. Never reuse production settings or databases for a public PR preview.
-6. If account configuration is absent, the account API fails closed and guest comparison still works. Static Netlify/GitHub Pages builds deliberately do not provide account access; use the Vercel URL for the full app. Use GitHub Pages only for a redirect to the canonical Vercel site, not a second account host.
+5. Set **only** the runtime-role `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY` and `AUTH_MAIL_FROM` in Netlify Production. Redeploy. Verify a real test delivery, private savings on a second browser, guest access after sign-out and password reset. Never reuse production settings or databases for a public PR preview.
+6. If account configuration is absent, the account API fails closed and guest comparison still works. A standalone static GitHub Pages build does not provide account access; use the Netlify URL for the full app. Use GitHub Pages only for a redirect to the canonical Netlify site, not a second account host.
 
 Household data is not stored in browser caches. The service worker only stores the app shell, not offers, personal data or API responses. Account edits only sync when saved. Conflicting edits on two devices are rejected rather than overwriting a newer record. Users can export or clear their household entries. Account deletion and broader support procedures are separate from clearing the ledger.
 

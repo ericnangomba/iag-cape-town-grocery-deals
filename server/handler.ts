@@ -27,9 +27,7 @@ function checkedState(v:unknown):Household{
 export function createHandler(ctx:ReturnType<typeof connect>,origin:string){
  return async function handler(request:Request):Promise<Response>{
   const incoming=new URL(request.url);
-  const routed=incoming.pathname==='/api/gateway'?incoming.searchParams.get('_iag_path'):null;
-  if(routed&&!/^(?:auth\/[a-z-]+(?:\/[A-Za-z0-9_-]{1,180})?|household)$/.test(routed))return json({error:'Not found'},404);
-  const pathname=routed?'/api/'+routed:incoming.pathname;
+  const pathname=incoming.pathname;
   const resetLink=/^\/api\/auth\/reset-password\/[A-Za-z0-9_-]{1,180}$/.test(pathname);
   const allowed=methods[pathname]??(resetLink?'GET':undefined);
   if(!allowed&&pathname!=='/api/household')return json({error:'Not found'},404);
@@ -38,7 +36,7 @@ export function createHandler(ctx:ReturnType<typeof connect>,origin:string){
   if(!['GET','HEAD'].includes(method)&&request.headers.get('origin')!==origin)return json({error:'Request origin not allowed'},403);
   try{
    if(allowed){
-    const u=new URL(pathname,origin);u.search=incoming.search;u.searchParams.delete('_iag_path');
+    const u=new URL(pathname,origin);u.search=incoming.search;
     if(resetLink)u.searchParams.set('callbackURL',origin+'/?account=reset');
     const headers=new Headers(request.headers);headers.delete('host');headers.delete('content-length');
     let body: string|undefined;

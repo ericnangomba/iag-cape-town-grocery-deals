@@ -13,7 +13,6 @@
     "test:accounts": "node --experimental-strip-types server/accounts.integration.ts"
   },
   "dependencies": {
-    "@vercel/functions": "^4.0.6",
     "better-auth": "^1.7.31",
     "pg": "^8.23.1",
     "react": "^18.3.1",

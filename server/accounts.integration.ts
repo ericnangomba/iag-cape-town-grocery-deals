@@ -13,7 +13,7 @@ const handler=createHandler(c,origin);
 type Browser={cookies:Map<string,string>};
 const A:Browser={cookies:new Map()},B:Browser={cookies:new Map()};
 async function req(path:string,method='GET',body?:unknown,client?:Browser,from=origin){
- const h=new Headers({'x-forwarded-for':'127.0.0.1'});
+ const h=new Headers({'x-iag-client-ip':'127.0.0.1'});
  if(method!=='GET')h.set('Origin',from);
  if(body!==undefined)h.set('Content-Type','application/json');
  if(client?.cookies.size)h.set('Cookie',[...client.cookies].map(([k,v])=>k+'='+v).join('; '));
@@ -30,9 +30,7 @@ async function signup(email:string,client:Browser){
  assert.equal((await req('/api/household','GET',undefined,client)).r.status,401);
  const link=mail.find(m=>m.to===email)?.link; assert(link);
  const original=new URL(link);assert.equal(original.origin,origin);
- const rewrite=new URL('/api/gateway'+original.search,origin);
- rewrite.searchParams.set('_iag_path','auth/verify-email');
- assert([200,302,303].includes((await req(rewrite.href,'GET',undefined,client)).r.status));
+ assert([200,302,303].includes((await req(original.href,'GET',undefined,client)).r.status));
  assert.equal((await req('/api/auth/sign-in/email','POST',{email,password},client)).r.status,200);
 }
 try{
@@ -43,7 +41,7 @@ try{
  await signup('household-b@example.test',B);
  assert.equal((await req('/api/household','GET',undefined,A)).body.revision,0);
  const first={...EMPTY,budget:123400,usual:['Rice']};
- const reply=await req('/api/gateway?_iag_path=household','PUT',{revision:0,household:first,owner:'not-trusted'},A);
+ const reply=await req('/api/household','PUT',{revision:0,household:first,owner:'not-trusted'},A);
  assert.deepEqual(reply.body,{revision:1});
  assert.equal(reply.r.headers.get('cache-control'),'private, no-store');
  assert.deepEqual((await req('/api/household','GET',undefined,A)).body.household,first);
