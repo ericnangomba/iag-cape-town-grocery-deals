@@ -1,28 +1,25 @@
-# IAG Cape Town Grocery Deals & Discounts — M1 Preview
+# IAG Cape Town Grocery Deals & Discounts
 
-Sample-data preview (no live scraping). Shows Cape Town household staple deals with was/now/save, reward/general sale labels, promo codes, source+last checked, compare view, basket savings calculator, and shop rank.
+A household grocery tool for Cape Town. Compare sourced, time-limited prices, plan a basket with loyalty and multipack rules, and keep a private budget and purchase ledger on your device. The app works without a login or a database.
 
-Visual direction: "Savings Board / Paper Ledger" — local modern sans web fonts, real royalty-free product photos, original shop stamps (no retailer logos), layered paper surfaces and restrained motion. Colour system derives from two brand colours: navy `#101F3E` and ochre `#BB8731`; all surfaces, borders, chips and text tones are mixed from those two.
+## Run locally
 
-Reward-card deals carry a prominent notice about signing up directly with the shop, plus clearly labelled illustrative sample cards for the reward programmes present in the sample data. No retailer logo or official card artwork is bundled.
-
-A labelled Household Grocery Monthly Budget preview sits below the deal board. Guest mode keeps compare and basket open; sample sign-in/sign-up uses local React state only. Signed-in view shows sample usual groceries, monthly saving and a six-month projection with the formula spelled out.
-
-**Next real-data step (planned, not built):** accounts, monthly budgets, saved usual groceries and savings history will persist in Neon Postgres. The preview's `monthlyBudgetSummary(deals, usualGroceries)` already accepts a saved usual-groceries list, so the sample list can be swapped for `user_usual_groceries` rows later. See `../M2_INGESTION_PLAN.md` §6a. Keep the local-only sample until Eric reviews; no credentials in chat, code or files, use secure key setup when needed.
-
-PWA: installable manifest, original SVG/PNG icons, theme colour, and a service worker that caches an offline shell. Install metadata is served from `public/manifest.webmanifest`; the service worker lives at `public/sw.js`.
-
-## Run
-```bash
-npm install
-npm run dev      # http://127.0.0.1:4175
-npm run build
-npm run preview  # http://127.0.0.1:4175 (production build, service worker active)
-npm test
+```sh
+npm ci
+npm run verify
+npm run preview
 ```
 
-## Notes
-- Data is labelled "Sample data / preview" in the UI.
-- No retailer API/scraping in M1; `src/data/sampleDeals.ts` is the swap point for ingested catalogue data.
-- Schema-ready fields match PRODUCT_SPEC.md.
-- Product photos come from Unsplash and Pexels under their free-use licences; no protected retailer logo assets are bundled. Fonts (DM Sans, Plus Jakarta Sans, IBM Plex Mono) are bundled locally under open licences.
+Deploy the generated `dist/` folder, not the repository root. Vercel and Netlify build configurations are included. For GitHub Pages, use a Vite artifact deployment with `vite build --base=/iag-cape-town-grocery-deals/` instead of serving unbuilt repository files. Update the preview/live link only after verifying the selected deploy.
+
+## Maintain the offer board
+
+`public/offers.json` is a small, manually verified catalogue. The initial records link to Shoprite and Checkers' official Western Cape leaflets, 7–27 December 2026, pages 1 and 7. This is not a live stock feed or a permission to scrape. Refresh the file before promotions expire. If no current offers can be verified, leave the list empty rather than extending dates.
+
+Check the original retailer page, the exact brand and pack, geographic exclusions, whether a card is required, applicable dates and multibuy quantity. Use one row per exact offer; exclude mixed-product offers unless the single-item rules are unambiguous. All amounts are integer South African cents, and `price` is the cost for the full group of `count` packs. `reference` is optional and must cover the same group, never a guessed baseline. Do not add unsupported stock guarantees or chances to win as discounts. Test the feed with `npm run verify` and rerun the main mobile journey before sharing.
+
+## Family data and release boundaries
+
+The budget, preferences and explicitly recorded purchases stay in browser storage. In-app matches show when the app is open; no background push, email, SMS, sign-in, family sharing or cross-device sync. The offline shell keeps the budget usable, but deliberately does not present cached offers offline. Plain-text backup exports should be kept private. The ledger counts recorded purchases and compares them only against a regular price the household entered for the same items.
+
+Before a public rollout, rotate the previously exposed Neon role credential and review historical Git objects separately. This build does not need Neon or any production secret.

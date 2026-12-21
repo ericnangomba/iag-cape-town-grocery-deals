@@ -241,3 +241,43 @@ strong { font-weight: 800; }
   .sample-card-top { font-size: 7px; letter-spacing: .06em }
   .sample-card-retailer { font-size: 13px }
 }
+
+/* Household release: a solid navy hero keeps light type legible. */
+.family-hero { background:#101F3E; color:#fff; padding:clamp(30px,6vw,86px) 0; }
+.family-wrap { width:min(1160px,calc(100% - 32px)); margin-inline:auto; }
+.family-hero .brand-block h1 { color:#fff; overflow-wrap:anywhere; max-width:16ch; }
+.family-hero .brand-sub { color:#E6EDF9; }
+.family-kicker { color:#F0CB84; font-weight:800; letter-spacing:.12em; margin:0; }
+.family-hero nav,.family-actions,.family-tags,.family-filters,.family-links { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.family-hero nav { margin-top:20px; }
+.family-hero nav .btn { text-decoration:none; }
+.family-hero nav .btn-primary { background:#F0CB84; color:#101F3E; border-color:#F0CB84; }
+.family-outline { color:white; background:transparent; border:1px solid #CBD5E1; }
+.family-outline:hover { background:#273858; }
+.family-wrap section { scroll-margin-top:12px; margin:28px 0; }
+.family-wrap h2 { margin:0 0 10px; font-size:clamp(1.5rem,3vw,2rem); }
+.family-heading,.family-row { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.family-heading { flex-wrap:wrap; }
+.family-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; }
+.family-card,.family-panel { border:1px solid var(--line); border-radius:14px; background:var(--card); padding:clamp(14px,3vw,24px); min-width:0; overflow-wrap:anywhere; }
+.family-card h3 { margin:0; }
+.family-card p { margin:7px 0; }
+.family-card .family-price { font-size:1.35rem; font-weight:800; color:#101F3E; }
+.family-price small { font-size:.75rem; }
+.family-note { color:#43516A; }
+.family-highlight { padding:12px; border:1px solid #BC8F48; background:#FAEACB; border-radius:8px; }
+.family-filters { margin:16px 0; }
+.family-filters label,.family-form label,.family-month { display:grid; gap:5px; min-width:0; }
+.family-form input,.family-filters select,.family-month input { width:100%; max-width:100%; min-width:0; padding:9px; border:1px solid #72829C; border-radius:7px; background:#fff; color:#101F3E; font:inherit; }
+.family-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); align-items:end; gap:12px; margin:15px 0; }
+.family-form .btn { min-height:40px; }
+.family-budget { border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:16px; }
+.family-row { border-bottom:1px solid var(--line); padding:10px 0; }
+.family-check { display:block; margin:12px 0; }
+.family-wrap a { text-underline-offset:3px; }
+.family-wrap a:focus-visible,.family-wrap input:focus-visible,.family-wrap select:focus-visible,.family-wrap button:focus-visible { outline:3px solid #8F5B0A; outline-offset:3px; }
+.family-hero a:focus-visible { outline-color:white; }
+.family-wrap details { margin-top:18px; }
+.family-wrap details summary { cursor:pointer; font-weight:700; }
+footer.family-wrap { margin-bottom:25px; }
+.family-filters input[type="search"] { padding:9px; border:1px solid #72829C; border-radius:7px; color:#101F3E; background:white; font:inherit; max-width:100%; }

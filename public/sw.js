@@ -1,93 +1,30 @@
-/* IAG Cape Town Grocery Deals & Discounts preview — offline shell for the review build. */
-const CACHE = 'ctdeals-preview-v10';
-
-const SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/fonts/dm-sans-latin.woff2',
-  '/fonts/plus-jakarta-sans-latin.woff2',
-  '/fonts/ibm-plex-mono-400.woff2',
-  '/fonts/ibm-plex-mono-500.woff2',
-  '/fonts/ibm-plex-mono-600.woff2',
-  '/images/maize.jpg',
-  '/images/rice.jpg',
-  '/images/sugar.jpg',
-  '/images/margarine.jpg',
-  '/images/washing.jpg',
-  '/images/cleaning.jpg',
-  '/images/softdrink.jpg',
-  '/images/dairy.jpg',
-  '/images/coffee.jpg',
-  '/images/creamer.jpg',
-  '/images/meat.jpg',
-  '/images/veggies.jpg'
-];
-
-/* Vite hashes the JS/CSS filenames, so read them from the built HTML at install time. */
-async function appAssets() {
-  try {
-    const res = await fetch('/index.html', { cache: 'no-store' });
-    if (!res.ok) return [];
-    const html = await res.text();
-    const matches = html.match(/(?:src|href)="(\/assets\/[^"]+)"/g) || [];
-    return matches.map((m) => m.match(/\/assets\/[^"]+/)[0]);
-  } catch {
-    return [];
-  }
-}
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    appAssets()
-      .then((assets) => caches.open(CACHE).then((cache) => cache.addAll([...SHELL, ...assets])))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ctdeals-preview-') && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put('/index.html', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('/index.html', { ignoreVary: true }).then((hit) => hit || caches.match('/', { ignoreVary: true })))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req, { ignoreVary: true }).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
-    })
-  );
+// Offline budget shell. Never cache catalogue data, APIs or purchase information.
+const root=new URL(self.registration.scope);
+const prefix='iag-shell-';
+const cacheName=prefix+root.pathname+'-v1';
+const paths=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','fonts/dm-sans-latin.woff2','fonts/plus-jakarta-sans-latin.woff2','fonts/ibm-plex-mono-400.woff2','fonts/ibm-plex-mono-500.woff2','fonts/ibm-plex-mono-600.woff2'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const response=await fetch(root,{cache:'reload'});
+ if(!response.ok)throw Error('Cannot load app shell');
+ const html=await response.clone().text();
+ const assets=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>new URL(m[1],root)).filter(u=>u.origin===root.origin&&u.pathname.startsWith(root.pathname+'assets/'));
+ if(!assets.length)throw Error('App shell is not built');
+ const cache=await caches.open(cacheName);
+ await cache.addAll([...paths.map(p=>new URL(p,root).href),...assets.map(a=>a.href)]);
+ await cache.put(root,response);
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const names=await caches.keys();
+ await Promise.all(names.filter(n=>n!==cacheName&&(n.startsWith(prefix+root.pathname+'-')||(root.pathname==='/'&&n.startsWith('ctdeals-preview-')))).map(n=>caches.delete(n)));
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const url=new URL(event.request.url);
+ if(event.request.method!=='GET'||url.origin!==root.origin||!url.pathname.startsWith(root.pathname))return;
+ if(event.request.mode==='navigate'&&[root.pathname,root.pathname+'index.html'].includes(url.pathname)){
+  event.respondWith(fetch(event.request).catch(()=>caches.open(cacheName).then(c=>c.match(root)).then(r=>r||Response.error())));
+ }else if(url.pathname.startsWith(root.pathname+'assets/')||paths.some(p=>url.pathname===root.pathname+p)){
+  event.respondWith(caches.open(cacheName).then(c=>c.match(event.request)).then(r=>r||fetch(event.request)));
+ }
 });
