@@ -136,8 +136,8 @@ export function App(){
  <nav className="market-nav" aria-label="Main navigation"><a href="#budget">Household budget</a><a className="market-basket-link" href="#basket" aria-label={`Basket, ${basketCount} packs`}><Icon name="bag" size={19}/> <span>Basket</span><b>{basketCount}</b></a></nav>
  </div></header>
  <main className="family-wrap market-main"><section className="market-intro" aria-labelledby="market-title"><div>
- <p className="market-location"><Icon name="pin" size={17}/> CAPE TOWN · WESTERN CAPE</p>
- <h1 id="market-title">Shop local.<br/><em>Spend less.</em></h1>
+ <p className="market-location"><Icon name="pin" size={17}/> WESTERN CAPE SPECIALS</p>
+ <h1 id="market-title">IAG Cape Town<br/><span className="market-title-accent">Deals &amp; Discounts</span></h1>
  <p>Compare grocery specials across stores before you leave home.</p></div>
  <div className="market-coverage" aria-label="Catalogue coverage"><div><strong>{status==='ready'?active.length:'–'}</strong><span>current offers</span></div><div><strong>{status==='ready'?shops.length:'–'}</strong><span>retailers</span></div></div></section>
  <nav className="market-depts" aria-label="Grocery departments">{departments.map(d=><button className={department===d.name?'selected':''} key={d.name} onClick={()=>{setDepartment(department===d.name?'':d.name);setFilter('');setLimit(20);}} aria-pressed={department===d.name}><span><Icon name={d.icon}/></span>{d.name}</button>)}</nav>
@@ -189,4 +189,5 @@ export function App(){
  </main><footer className="market-footer"><div className="family-wrap">IAG Cape Town Grocery Deals · Independent of the retailers listed.</div></footer></>;
 }
 const ticks=(n:number)=>`${n} current ${n===1?'offer':'offers'}`;
+
 
