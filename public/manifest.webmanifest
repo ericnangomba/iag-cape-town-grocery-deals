@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "IAG Cape Town Grocery Deals & Discounts",
+  "short_name": "IAG CT Deals",
+  "description": "Cape Town household staples compared across shops, with source, last-checked time and basket savings. Preview with sample data.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FBF8F3",
+  "theme_color": "#101F3E",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

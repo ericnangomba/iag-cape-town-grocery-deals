@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="IAG Cape Town Grocery Deals & Discounts savings board">
+  <rect width="512" height="512" rx="96" fill="#101F3E"/>
+  <circle cx="258" cy="254" r="158" fill="#0D1A34" opacity=".62"/>
+  <circle cx="256" cy="246" r="154" fill="#FEFDFC"/>
+  <rect x="188" y="178" width="136" height="140" rx="14" fill="#101F3E"/>
+  <rect x="208" y="208" width="96" height="12" rx="6" fill="#BB8731"/>
+  <rect x="208" y="240" width="72" height="12" rx="6" fill="#BB8731"/>
+  <rect x="208" y="272" width="86" height="12" rx="6" fill="#BB8731"/>
+  <circle cx="340" cy="330" r="44" fill="#BB8731"/>
+  <circle cx="340" cy="330" r="18" fill="#101F3E"/>
+</svg>

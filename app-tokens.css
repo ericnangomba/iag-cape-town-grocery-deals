@@ -1,0 +1,64 @@
+/* IAG Cape Town Grocery Deals & Discounts — M1 R1 tokens (Paper Ledger, alive / PWA-ready)
+   Use --gd-* only. No raw hex in components. */
+:root {
+  /* Canvas / ink */
+  --gd-paper: #F7F4EE;
+  --gd-paper-warm: #F2EDE3;
+  --gd-card: #FFFDF9;
+  --gd-card-alt: #FBF8F2;
+  --gd-ink: #18231D;
+  --gd-muted: #5B655E;
+  --gd-line: #D9D2C4;
+  --gd-line-strong: #BFB6A3;
+  /* Meaning */
+  --gd-save: #1E6A4A;          /* saving / positive */
+  --gd-save-bg: #EAF3EE;
+  --gd-save-ink: #155239;
+  --gd-markdown: #C84B2F;      /* was-price / cut marker */
+  --gd-markdown-bg: #FBEFEC;
+  --gd-reward: #A46210;        /* rewards/loyalty required */
+  --gd-reward-bg: #FBF3E3;
+  --gd-general: #2D6A55;       /* general sale */
+  --gd-general-bg: #EEF5F2;
+  --gd-stale: #A46210;
+  --gd-danger: #B83D2A;
+  --gd-focus: #1E6A4A;
+  /* Brand/shop accents (for custom badges only; not retailer logos) */
+  --gd-shop-pnp: #1F5F8A;
+  --gd-shop-checkers: #1E7A4A;
+  --gd-shop-shoprite: #C83A2D;
+  --gd-shop-woolworths: #2E3A2F;
+  --gd-shop-spar: #2E6A3C;
+  --gd-shop-flm: #6A8A2A;
+  /* Type (modern web sans only) */
+  --gd-font-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --gd-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Scale */
+  --gd-text-hero: clamp(2rem, 4.8vw, 3.5rem); /* 32-56 */
+  --gd-text-h1: clamp(1.75rem, 3vw, 2.5rem);  /* 28-40 */
+  --gd-text-h2: 1.5rem;  /* 24 */
+  --gd-text-h3: 1.125rem;/* 18 */
+  --gd-text-body: 0.9375rem; /* 15 */
+  --gd-text-small: 0.8125rem;/* 13 */
+  --gd-text-mono: 0.875rem;  /* 14 */
+  --gd-leading-tight: 1.1;
+  --gd-leading-body: 1.5;
+  /* Space / shape */
+  --gd-space-1: 4px; --gd-space-2: 8px; --gd-space-3: 12px; --gd-space-4: 16px;
+  --gd-space-5: 20px; --gd-space-6: 24px; --gd-space-8: 32px; --gd-space-10: 40px; --gd-space-12: 48px;
+  --gd-radius: 4px;
+  --gd-radius-card: 10px;
+  --gd-radius-img: 8px;
+  --gd-radius-chip: 999px;
+  --gd-border: 1px solid var(--gd-line);
+  --gd-shadow: 0 1px 2px rgba(24,35,29,0.04), 0 8px 24px rgba(24,35,29,0.06);
+  --gd-shadow-lift: 0 2px 4px rgba(24,35,29,0.05), 0 14px 32px rgba(24,35,29,0.10);
+  --gd-max: 1320px;
+  /* Motion */
+  --gd-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gd-fast: 120ms;
+  --gd-base: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --gd-fast: 0ms; --gd-base: 0ms; }
+}

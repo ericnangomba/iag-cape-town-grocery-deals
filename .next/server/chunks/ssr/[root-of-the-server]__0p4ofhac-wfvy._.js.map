@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../app/page.tsx"],"sourcesContent":["export default function HomePage() {\n  return (\n    <main style={{ fontFamily: \"system-ui, sans-serif\", padding: \"2rem\", maxWidth: \"800px\", margin: \"0 auto\" }}>\n      <h1>Cape Town Grocery Deals</h1>\n      <p>\n        Cape Town household grocery deal comparison — <strong>sample data only</strong>. <em>Not production-ready.</em>\n      </p>\n      <p style={{ color: \"#666\", fontSize: \"0.9rem\" }}>\n        Track savings across Checkers, Pick n Pay, Shoprite, Woolworths, SPAR. Preview shows static data until\n        real deal sources are integrated.\n      </p>\n    </main>\n  );\n}"],"names":["HomePage","style","fontFamily","padding","maxWidth","margin","color","fontSize"],"mappings":"iCAAe,SAASA,EACtB,MACE,CAAA,EAAA,EAAA,IAAA,EAAC,OAAA,CAAKC,MAAO,CAAEC,WAAY,wBAAyBC,QAAS,OAAQC,SAAU,QAASC,OAAQ,QAAS,YACvG,CAAA,EAAA,EAAA,GAAA,EAAC,KAAA,UAAG,4BACJ,CAAA,EAAA,EAAA,IAAA,EAAC,IAAA,WAAE,iDAC6C,CAAA,EAAA,EAAA,GAAA,EAAC,SAAA,UAAO,qBAAyB,KAAE,CAAA,EAAA,EAAA,GAAA,EAAC,KAAA,UAAG,6BAEvF,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEJ,MAAO,CAAEK,MAAO,OAAQC,SAAU,QAAS,WAAG,+IAMvD"}},
+    {"offset": {"line": 0, "column": 656}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 663}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 807}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 814}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 842}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

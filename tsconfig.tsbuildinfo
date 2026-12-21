@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/data/sampleDeals.ts","./src/lib/budget.test.ts","./src/lib/budget.ts","./src/lib/calc.test.ts","./src/lib/calc.ts","./src/lib/types.ts","./vite.config.ts"],"version":"5.9.3"}
