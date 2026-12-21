@@ -14,3 +14,18 @@ https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/600/134/520/0418/1.
 Tastic Long Grain Parboiled White Rice, 10 kg, EAN 6001231009811 (photo by foodless):
 https://world.openfoodfacts.org/product/6001231009811
 https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/600/123/100/9811/1.400.jpg
+
+jungle-oats-2kg.jpg — Jungle Regular Oats 2 kg, 6001275000072, kiliweb.
+https://images.openfoodfacts.org/images/products/600/127/500/0072/front_en.7.400.jpg
+ultra-mel-1kg.jpg — Danone Ultra Mel Vanilla Flavoured Custard 1 kg, 6009708463616, foodless.
+https://images.openfoodfacts.org/images/products/600/970/846/3616/front_en.4.400.jpg
+spar-milk-2l.jpg — SPAR Extra Shelf Life Full Cream Milk 2 L, 6001008619465, openfoodfacts-contributors.
+https://images.openfoodfacts.org/images/products/600/100/861/9465/front_en.3.400.jpg
+eet-sum-mor-200g.jpg — Bakers Eet-Sum-Mor Shortbread Biscuits 200 g, 6001056201001, pfall.
+https://images.openfoodfacts.org/images/products/600/105/620/1001/front_en.9.400.jpg
+weet-bix-900g.jpg — Bokomo Weet-Bix Wholegrain Wheat Biscuits 900 g, 6001052001049, municorn-calorie-counter-app.
+https://images.openfoodfacts.org/images/products/600/105/200/1049/front_en.31.400.jpg
+kelloggs-1kg.jpg — Kellogg’s Original Corn Flakes 1 kg, 6001306000996, foodless.
+https://images.openfoodfacts.org/images/products/600/130/600/0996/front_en.8.400.jpg
+ellis-brown-750g.jpg — Ellis Brown Creamer with Palm Oil 750 g, 6009702443829, foodless.
+https://images.openfoodfacts.org/images/products/600/970/244/3829/front_en.3.400.jpg

@@ -1,4 +1,4 @@
-export const CATEGORIES = ['Maize meal','Rice','Flour','Sugar','Cooking oil','Bread','Eggs','Milk','Meat','Vegetables','Coffee','Cleaning','Other'] as const;
+export const CATEGORIES = ['Maize meal','Rice','Flour','Sugar','Cooking oil','Bread','Eggs','Milk','Meat','Vegetables','Coffee','Cleaning','Cereal','Tinned food','Fish','Dairy','Fruit','Tea','Drinks','Personal care','Snacks','Other'] as const;
 export type Category = typeof CATEGORIES[number];
 export type Offer = {id:string; shop:string; title:string; size:string; category:Category; source:string; scope:string; from:string; to:string; price:number; count:number; reference:number|null; loyalty:string|null; cataloguePage:number};
 export type Purchase = {id:string; date:string; label:string; paid:number; baseline:number|null};
@@ -19,7 +19,7 @@ export function localDay(now=new Date()) {
 }
 export const isDay=(s:unknown):s is string=>typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s;
 const int=(v:unknown,min=0,max=999999999):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min&&v<=max;
-const hosts:Record<string,string>={Checkers:'checkers.co.za',Shoprite:'shoprite.co.za','Pick n Pay':'pnp.co.za'};
+const hosts:Record<string,string>={Checkers:'checkers.co.za',Shoprite:'shoprite.co.za','Pick n Pay':'pnp.co.za',SPAR:'spar.co.za',Makro:'makro.co.za',Boxer:'boxer.co.za'};
 export function validateOffers(value:unknown):Offer[] {
   if(!value || typeof value!=='object' || !('offers' in value) || !Array.isArray(value.offers) || value.offers.length>500) throw new Error('Invalid offer file');
   const used=new Set<string>();
@@ -29,7 +29,8 @@ export function validateOffers(value:unknown):Offer[] {
        !isDay(v.from)||!isDay(v.to)||v.from>v.to||!int(v.price,1)||!int(v.count,1,20)||!int(v.cataloguePage,1,300)||
        !(v.reference===null||int(v.reference,v.price))||!(v.loyalty===null||(typeof v.loyalty==='string'&&v.loyalty.trim()&&v.loyalty.length<80))) throw Error('Invalid or duplicate offer');
     const u=new URL(v.source), host=hosts[v.shop];
-    if(u.protocol!=='https:'||u.username||u.password||u.port||!(u.hostname===host||u.hostname.endsWith('.'+host))) throw Error('Source is not the retailer');
+    const isPickNPayMirror=v.shop==='Pick n Pay'&&u.hostname==='www.guzzle.co.za'&&u.pathname==='/specials/catalogue/106322/pick-n-pay';
+    if(u.protocol!=='https:'||u.username||u.password||u.port||!(u.hostname===host||u.hostname.endsWith('.'+host)||isPickNPayMirror)) throw Error('Source is not the retailer');
     used.add(v.id);return v;
   });
 }
