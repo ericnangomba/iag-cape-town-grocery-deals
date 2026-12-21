@@ -40,7 +40,10 @@ try{
  await signup('household-a@example.test',A);
  await signup('household-b@example.test',B);
  assert.equal((await req('/api/household','GET',undefined,A)).body.revision,0);
- const first={...EMPTY,budget:123400,usual:['Rice']};
+ const first={...EMPTY,budget:123400,usual:['Rice'],cards:['SPAR Rewards'],
+  basket:[{id:'sample-spar',shop:'SPAR',title:'Rice',size:'2 kg',quantity:2}],
+  monthlyItems:[{id:'monthly-rice',label:'Rice',quantity:3,estimate:5999,pack:{title:'Rice',size:'2 kg'}}],
+  monthlyLimits:{'2026-12':100000,'2027-01':120000}};
  const reply=await req('/api/household','PUT',{revision:0,household:first,owner:'not-trusted'},A);
  assert.deepEqual(reply.body,{revision:1});
  assert.equal(reply.r.headers.get('cache-control'),'private, no-store');
@@ -48,6 +51,15 @@ try{
  assert.deepEqual((await req('/api/household','GET',undefined,B)).body.household,EMPTY);
  assert.equal((await req('/api/household','PUT',{revision:0,household:first},A)).r.status,409);
  assert.equal((await req('/api/household','PUT',{revision:1,household:{...first,budget:-1}},A)).r.status,400);
+ for(const bad of [
+  {...first,cards:['Unknown']},
+  {...first,basket:[{...first.basket[0],quantity:0}]},
+  {...first,monthlyItems:[{...first.monthlyItems[0],estimate:-1}]},
+  {...first,monthlyLimits:{'2026-13':1000}},
+ ])assert.equal((await req('/api/household','PUT',{revision:1,household:bad},A)).r.status,400);
+ const {basket,monthlyItems,monthlyLimits,...legacy}=first;
+ assert.equal((await req('/api/household','PUT',{revision:1,household:legacy},A)).r.status,200);
+ assert.deepEqual((await req('/api/household','GET',undefined,A)).body.household,first);
  assert.equal((await req('/api/auth/request-password-reset','POST',{email:'household-a@example.test'},A)).r.status,200);
  const reset=mail.find(m=>m.to==='household-a@example.test'&&m.subject.includes('Reset'))?.link; assert(reset);
  const resetLink=await req(reset,'GET',undefined,A);
@@ -58,7 +70,7 @@ try{
  assert.equal((await req('/api/household','GET',undefined,A)).r.status,401);
  assert.notEqual((await req('/api/auth/sign-in/email','POST',{email:'household-a@example.test',password},A)).r.status,200);
  assert.equal((await req('/api/auth/sign-in/email','POST',{email:'household-a@example.test',password:next},A)).r.status,200);
- assert.equal((await req('/api/household','GET',undefined,A)).body.household.budget,123400);
+ assert.deepEqual((await req('/api/household','GET',undefined,A)).body.household,first);
  assert.equal((await req('/api/auth/sign-out','POST',{},A)).r.status,200);
  assert.equal((await req('/api/household','GET',undefined,A)).r.status,401);
  console.log('PASS: PostgreSQL migrations, email verification, guest boundary, private per-account persistence, stale-write rejection, reset and session revocation.');

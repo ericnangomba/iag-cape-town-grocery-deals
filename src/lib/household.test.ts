@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import catalogue from '../../public/offers.json';
-import {EMPTY,activeOffers,cents,localDay,monthly,quote,restore,validateOffers,matchesHousehold} from './household';
+import {EMPTY,activeOffers,cents,localDay,monthly,quote,restore,validateOffers,matchesHousehold,monthlyLimit,plannedSpend,restoreBasket} from './household';
 const offers=validateOffers(catalogue);
 const bundle=validateOffers({offers:[{
  id:'controlled-sugar',shop:'Shoprite',title:'Sugar',size:'2 kg',category:'Sugar',
@@ -55,5 +55,24 @@ it('watches an exact product across shops, not a different pack size',()=>{
  const h={...EMPTY,watch:[{title:bundle.title,size:bundle.size}]};
  expect(matchesHousehold(bundle,h)).toBe(true);
  expect(matchesHousehold({...bundle,shop:'Checkers'},h)).toBe(true);
+ expect(matchesHousehold({...bundle,size:'10 kg'},h)).toBe(false);
+});
+
+it('keeps basket identities and quantities independent of the live catalogue',()=>{
+ const item={id:'old-offer',shop:'SPAR',title:'Rice',size:'2 kg',quantity:2};
+ expect(restore({basket:[item]}).basket).toEqual([item]);
+ expect(restoreBasket([item,item,{...item,id:'bad',quantity:0}])).toEqual([item]);
+});
+
+it('preserves recurring quantities, totals only known estimates, and separates monthly limits',()=>{
+ const h=restore({budget:150000,monthlyLimits:{'2026-12':0,'2027-01':120000,'2027-13':10},monthlyItems:[
+  {id:'rice',label:'Rice',quantity:3,estimate:3500,pack:{title:bundle.title,size:bundle.size}},
+  {id:'milk',label:'Milk',quantity:4,estimate:null},
+ ]});
+ expect(monthlyLimit(h,'2026-12')).toBe(0);
+ expect(monthlyLimit(h,'2027-01')).toBe(120000);
+ expect(monthlyLimit(h,'2027-02')).toBe(150000);
+ expect(plannedSpend(h.monthlyItems)).toBe(10500);
+ expect(matchesHousehold(bundle,h)).toBe(true);
  expect(matchesHousehold({...bundle,size:'10 kg'},h)).toBe(false);
 });

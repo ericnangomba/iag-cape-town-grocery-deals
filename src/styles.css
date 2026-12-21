@@ -423,3 +423,11 @@ body{background:var(--market-bg);color:var(--market-ink)}
 }
 
 
+
+.family-monthly{margin:1.6rem 0;padding-top:1rem;border-top:1px solid #e1e6ee}
+.family-monthly h3{margin:0 0 .4rem;scroll-margin-top:6rem}
+.family-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.family-metrics p{margin:0;padding:.65rem;background:#f3f5f9;border-radius:.65rem;font-size:.82rem;color:#384763}
+.family-metrics strong{display:block;color:#101f3e;font-size:1rem;overflow-wrap:anywhere}
+.family-basket-row{flex-wrap:wrap}
+.family-basket-row>span{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}

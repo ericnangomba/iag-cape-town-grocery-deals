@@ -1,5 +1,5 @@
 import {config,connect} from './auth.ts';
-import {CATEGORIES,EMPTY,isDay,localDay,restore} from '../src/lib/household.ts';
+import {CATEGORIES,EMPTY,LOYALTY,isDay,localDay,restore} from '../src/lib/household.ts';
 import type {Household} from '../src/lib/household.ts';
 
 const methods:Record<string,string> = {
@@ -14,13 +14,20 @@ async function readBody(request:Request,max:number) {
  const reader=request.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,result='';
  try{for(;;){const c=await reader.read();if(c.done)break;size+=c.value.length;if(size>max){await reader.cancel();throw Error('Bad body size');}result+=decoder.decode(c.value,{stream:true});}return JSON.parse(result+decoder.decode());}finally{reader.releaseLock();}
 }
-function checkedState(v:unknown):Household{
+export function checkedState(v:unknown):Partial<Household>{
  if(!v||typeof v!=='object')throw Error();
  const h=v as Household;
- if(!Number.isSafeInteger(h.budget)||!Array.isArray(h.cards)||h.cards.some(c=>!['Checkers Xtra Savings','Shoprite Xtra Savings','Pick n Pay Smart Shopper'].includes(c))||
+ if(!Number.isSafeInteger(h.budget)||!Array.isArray(h.cards)||h.cards.some(c=>!(LOYALTY as readonly string[]).includes(c))||
  !Array.isArray(h.usual)||h.usual.some(c=>!CATEGORIES.includes(c))||!Array.isArray(h.purchases)||h.purchases.some(p=>!p||!isDay(p.date)||p.date>localDay()))throw Error();
  const normalized=restore(h);
  if(normalized.purchases.length!==h.purchases.length||(h.watch!==undefined&&(!Array.isArray(h.watch)||normalized.watch.length!==h.watch.length))||normalized.budget!==h.budget)throw Error();
+ for(const key of ['basket','monthlyItems'] as const){
+  if(h[key]===undefined){delete (normalized as Partial<Household>)[key];continue;}
+  if(!Array.isArray(h[key])||normalized[key].length!==h[key].length)throw Error();
+ }
+ if(h.monthlyLimits===undefined)delete (normalized as Partial<Household>).monthlyLimits;
+ else if(!h.monthlyLimits||typeof h.monthlyLimits!=='object'||Array.isArray(h.monthlyLimits)||
+  Object.keys(normalized.monthlyLimits).length!==Object.keys(h.monthlyLimits).length)throw Error();
  return normalized;
 }
 
@@ -60,15 +67,15 @@ export function createHandler(ctx:ReturnType<typeof connect>,origin:string){
     const {rows}=await ctx.pool.query('SELECT household, revision FROM iag_household WHERE user_id=$1',[owner]);
     return json(rows[0]??{household:EMPTY,revision:0});
    }
-   let version:number,state:Household;
+   let version:number,state:Partial<Household>;
    try{
     const body=await readBody(request,limit);
     if(!Number.isSafeInteger(body?.revision)||body.revision<0||body.revision>2000000000)throw Error();
     version=body.revision;state=checkedState(body.household);
    }catch{return json({error:'Check your household entries and try again'},400);}
    const result=version===0
-     ? await ctx.pool.query('INSERT INTO iag_household(user_id,household,revision) VALUES($1,$2::jsonb,1) ON CONFLICT DO NOTHING RETURNING revision',[owner,JSON.stringify(state)])
-     : await ctx.pool.query('UPDATE iag_household SET household=$2::jsonb, revision=revision+1, updated_at=now() WHERE user_id=$1 AND revision=$3 RETURNING revision',[owner,JSON.stringify(state),version]);
+     ? await ctx.pool.query('INSERT INTO iag_household(user_id,household,revision) VALUES($1,$2::jsonb,1) ON CONFLICT DO NOTHING RETURNING revision',[owner,JSON.stringify({...EMPTY,...state})])
+     : await ctx.pool.query('UPDATE iag_household SET household=household || $2::jsonb, revision=revision+1, updated_at=now() WHERE user_id=$1 AND revision=$3 RETURNING revision',[owner,JSON.stringify(state),version]);
    return result.rows[0]?json(result.rows[0]):json({error:'Your household changed on another device. Download your draft before reloading if needed.'},409);
   }catch{
    console.error('Account service request failed');

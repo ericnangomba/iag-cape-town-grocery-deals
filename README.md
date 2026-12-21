@@ -2,6 +2,8 @@
 
 The public can price-check sourced Cape Town offers and build a planned basket without signing in. A verified email account unlocks private budgeting, a household grocery watchlist and purchase and savings history. The church does not have a household reporting screen. Only completed purchases entered by the household count toward recorded spend and savings.
 
+Guest baskets stay in the current browser. Signed-in households can copy in their guest items; changes to their own basket, recurring monthly list, monthly limits and purchase history save to the account. Expired offers remain on the basket list but are omitted from current-price totals. Monthly estimates are not recorded purchases. If a save fails, keep the page open and retry; for a conflict with another device, download a private backup of the draft before refreshing.
+
 ## Build and test
 
 ```sh
