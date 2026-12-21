@@ -1,9 +1,12 @@
 export const CATEGORIES = ['Maize meal','Rice','Flour','Sugar','Cooking oil','Bread','Eggs','Milk','Meat','Vegetables','Coffee','Cleaning','Other'] as const;
 export type Category = typeof CATEGORIES[number];
-export type Offer = {id:string; shop:string; title:string; size:string; category:Category; source:string; scope:string; from:string; to:string; price:number; count:number; reference:number|null; loyalty:string|null};
+export type Offer = {id:string; shop:string; title:string; size:string; category:Category; source:string; scope:string; from:string; to:string; price:number; count:number; reference:number|null; loyalty:string|null; cataloguePage:number};
 export type Purchase = {id:string; date:string; label:string; paid:number; baseline:number|null};
-export type Household = {budget:number; usual:Category[]; purchases:Purchase[]; cards:string[]};
-export const EMPTY:Household = {budget:0,usual:[],purchases:[],cards:[]};
+export type Pack = {title:string;size:string};
+export const packKey=(p:Pack)=>JSON.stringify([p.title.trim().toLowerCase(),p.size.trim().toLowerCase()]);
+export const matchesHousehold=(o:Offer,h:Household)=>h.usual.includes(o.category)||h.watch.some(p=>packKey(o)===packKey(p));
+export type Household = {budget:number; usual:Category[]; watch:Pack[]; purchases:Purchase[]; cards:string[]};
+export const EMPTY:Household = {budget:0,usual:[],watch:[],purchases:[],cards:[]};
 export const money = (n:number) => 'R '+(n/100).toFixed(2);
 export function cents(str:string):number|null {
   const m=/^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(str.trim());
@@ -23,7 +26,7 @@ export function validateOffers(value:unknown):Offer[] {
   return value.offers.map((v:Offer)=>{
     if(!v||typeof v!=='object'||!['id','title','size','scope','shop','source'].every(k=>typeof v[k as keyof Offer]==='string' && String(v[k as keyof Offer]).trim().length>0) ||
        !/^[a-z0-9-]{1,90}$/.test(v.id)||used.has(v.id)||!Object.hasOwn(hosts,v.shop)||!CATEGORIES.includes(v.category)||
-       !isDay(v.from)||!isDay(v.to)||v.from>v.to||!int(v.price,1)||!int(v.count,1,20)||
+       !isDay(v.from)||!isDay(v.to)||v.from>v.to||!int(v.price,1)||!int(v.count,1,20)||!int(v.cataloguePage,1,300)||
        !(v.reference===null||int(v.reference,v.price))||!(v.loyalty===null||(typeof v.loyalty==='string'&&v.loyalty.trim()&&v.loyalty.length<80))) throw Error('Invalid or duplicate offer');
     const u=new URL(v.source), host=hosts[v.shop];
     if(u.protocol!=='https:'||u.username||u.password||u.port||!(u.hostname===host||u.hostname.endsWith('.'+host))) throw Error('Source is not the retailer');
@@ -39,8 +42,9 @@ export function quote(o:Offer,packs:number,hasCard:boolean) {
 export function restore(value:unknown):Household {
   const h=value as Partial<Household>|null;
   if(!h || typeof h!=='object') return EMPTY;
-  const ids=new Set<string>();
-  return {budget:int(h.budget)?h.budget:0,usual:Array.isArray(h.usual)?[...new Set(h.usual.filter(x=>CATEGORIES.includes(x)))]:[],
+  const ids=new Set<string>(),seenPacks=new Set<string>();
+  const watch=Array.isArray(h.watch)?h.watch.slice(0,100).filter(x=>{if(!x||typeof x.title!=='string'||!x.title.trim()||x.title.length>100||typeof x.size!=='string'||!x.size.trim()||x.size.length>50||seenPacks.has(packKey(x)))return false;seenPacks.add(packKey(x));return true;}).map(x=>({title:x.title,size:x.size})):[];
+  return {watch,budget:int(h.budget)?h.budget:0,usual:Array.isArray(h.usual)?[...new Set(h.usual.filter(x=>CATEGORIES.includes(x)))]:[],
     cards:Array.isArray(h.cards)?[...new Set(h.cards.filter(x=>typeof x==='string'&&x.length>0&&x.length<80))]:[],
     purchases:Array.isArray(h.purchases)?h.purchases.slice(0,2000).filter(p=>{
       if(!p||typeof p.id!=='string'||ids.has(p.id)||!isDay(p.date)||typeof p.label!=='string'||!p.label.trim()||p.label.length>140||!int(p.paid,1)||!(p.baseline===null||int(p.baseline)))return false;

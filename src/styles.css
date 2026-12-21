@@ -281,3 +281,7 @@ strong { font-weight: 800; }
 .family-wrap details summary { cursor:pointer; font-weight:700; }
 footer.family-wrap { margin-bottom:25px; }
 .family-filters input[type="search"] { padding:9px; border:1px solid #72829C; border-radius:7px; color:#101F3E; background:white; font:inherit; max-width:100%; }
+.family-private-fields { min-width:0; border:0; margin:0; padding:0; }
+.family-pack { margin:0 0 14px; text-align:center; }
+.family-pack img { display:block; width:100%; height:160px; object-fit:contain; border-radius:8px; background:#F6F2E9; }
+.family-pack figcaption { margin-top:4px; font-size:.75rem; color:#43516A; }

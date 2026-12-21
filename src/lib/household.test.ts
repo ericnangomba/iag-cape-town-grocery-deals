@@ -1,11 +1,11 @@
 import {describe,it,expect} from 'vitest';
 import catalogue from '../../public/offers.json';
-import {EMPTY,activeOffers,cents,localDay,monthly,quote,restore,validateOffers} from './household';
+import {EMPTY,activeOffers,cents,localDay,monthly,quote,restore,validateOffers,matchesHousehold} from './household';
 const offers=validateOffers(catalogue);
 const bundle=validateOffers({offers:[{
  id:'controlled-sugar',shop:'Shoprite',title:'Sugar',size:'2 kg',category:'Sugar',
  source:'https://www.shoprite.co.za/specials',scope:'Cape Town',from:'2026-12-07',to:'2026-12-27',
- price:5900,count:2,reference:8198,loyalty:'Shoprite Xtra Savings',
+ price:5900,count:2,reference:8198,loyalty:'Shoprite Xtra Savings',cataloguePage:1,
 } ]})[0];
 describe('retailer offers',()=>{
  it('validates every published record without requiring offers to exist',()=>{
@@ -49,4 +49,11 @@ describe('household ledger',()=>{
   const p={id:'a',label:'Milk',date:'2026-12-23',paid:1999,baseline:null};
   expect(restore({budget:0,usual:['Milk','Milk','Unknown'],purchases:[null,p,p,{...p,id:'b',paid:-1}]})).toEqual({...EMPTY,usual:['Milk'],purchases:[p]});
  });
+});
+
+it('watches an exact product across shops, not a different pack size',()=>{
+ const h={...EMPTY,watch:[{title:bundle.title,size:bundle.size}]};
+ expect(matchesHousehold(bundle,h)).toBe(true);
+ expect(matchesHousehold({...bundle,shop:'Checkers'},h)).toBe(true);
+ expect(matchesHousehold({...bundle,size:'10 kg'},h)).toBe(false);
 });

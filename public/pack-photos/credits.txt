@@ -1,0 +1,16 @@
+Open Food Facts contributors (original photos, unchanged)
+Creative Commons Attribution-ShareAlike 3.0:
+https://creativecommons.org/licenses/by-sa/3.0/
+Dataset and license: https://registry.opendata.aws/openfoodfacts-images/
+
+Tastic Long Grain Parboiled White Rice, 2 kg, EAN 6001231000191 (photo by foodless):
+https://world.openfoodfacts.org/product/6001231000191
+https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/600/123/100/0191/2.400.jpg
+
+Selati Golden Brown Sugar, 2 kg, EAN 6001345200418 (photo by maddoxschmidlkofer):
+https://world.openfoodfacts.org/product/6001345200418
+https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/600/134/520/0418/1.400.jpg
+
+Tastic Long Grain Parboiled White Rice, 10 kg, EAN 6001231009811 (photo by foodless):
+https://world.openfoodfacts.org/product/6001231009811
+https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/600/123/100/9811/1.400.jpg

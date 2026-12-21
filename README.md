@@ -1,8 +1,8 @@
 # IAG Cape Town Grocery Deals & Discounts
 
-A household grocery tool for Cape Town. Compare sourced, time-limited prices, plan a basket with loyalty and multipack rules, and keep a private budget and purchase ledger on your device. The app works without a login or a database.
+The public can price-check sourced Cape Town offers and build a planned basket without signing in. A verified email account unlocks private budgeting, a household grocery watchlist and purchase and savings history. The church does not have a household reporting screen. Only completed purchases entered by the household count toward recorded spend and savings.
 
-## Run locally
+## Build and test
 
 ```sh
 npm ci
@@ -10,16 +10,30 @@ npm run verify
 npm run preview
 ```
 
-Deploy the generated `dist/` folder, not the repository root. Vercel and Netlify build configurations are included. For GitHub Pages, use a Vite artifact deployment with `vite build --base=/iag-cape-town-grocery-deals/` instead of serving unbuilt repository files. Update the preview/live link only after verifying the selected deploy.
+The static preview is guest-only. Full account testing uses the actual PostgreSQL access and Better Auth implementation: point `IAG_TEST_DATABASE_URL` at a **disposable local database named iag_accounts_test**, then run `npm run test:accounts`. That suite sends account emails into an in-process test sink only. Do not run it against a hosted or operational database.
 
-## Maintain the offer board
+## Production accounts: Vercel + Neon
 
-`public/offers.json` is a small, manually verified catalogue. The initial records link to Shoprite and Checkers' official Western Cape leaflets, 7–27 December 2026, pages 1 and 7. This is not a live stock feed or a permission to scrape. Refresh the file before promotions expire. If no current offers can be verified, leave the list empty rather than extending dates.
+1. Use a separate Neon database or empty branch with no inherited household records. Rotate any exposed Neon role, check the project ID, and restart the affected compute when safe to close old sessions. Never commit or paste a connection string. Use a **direct**, TLS-verified migration connection from a private operator session; use a distinct, limited application login for the runtime.
+2. Set `BETTER_AUTH_URL` to the exact HTTPS app origin, with no trailing slash. Generate a fresh randomly generated Better Auth secret (at least 32 characters). Set `RESEND_API_KEY` and `AUTH_MAIL_FROM` to an authorized sending key and verified sender. Do not use `VITE_*` for any of these.
+3. Run `npm run db:migrate` from the private operator shell, with the above settings and `MIGRATION_DATABASE_URL` set to the migration role's URL. On Neon, both URLs should contain `sslmode=verify-full`. The migration creates the Better Auth tables and the household table. The migration URL belongs in the private operator shell only, never in Vercel. Verify the migration on its own branch before pointing a production function at it.
+4. As schema owner, grant the separate `iag_app_runtime` role only these privileges (change the role name if yours differs):
 
-Check the original retailer page, the exact brand and pack, geographic exclusions, whether a card is required, applicable dates and multibuy quantity. Use one row per exact offer; exclude mixed-product offers unless the single-item rules are unambiguous. All amounts are integer South African cents, and `price` is the cost for the full group of `count` packs. `reference` is optional and must cover the same group, never a guessed baseline. Do not add unsupported stock guarantees or chances to win as discounts. Test the feed with `npm run verify` and rerun the main mobile journey before sharing.
+```sql
+GRANT USAGE ON SCHEMA public TO iag_app_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+  public.iag_auth_user, public.iag_auth_account, public.iag_auth_session,
+  public.iag_auth_verification, public.iag_auth_rate_limit, public.iag_household
+TO iag_app_runtime;
+```
 
-## Family data and release boundaries
+5. Set **only** the runtime-role `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY` and `AUTH_MAIL_FROM` in Vercel Production. Redeploy. Verify a real test delivery, private savings on a second browser, guest access after sign-out and password reset. Never reuse production settings or databases for a public PR preview.
+6. If account configuration is absent, the account API fails closed and guest comparison still works. Static Netlify/GitHub Pages builds deliberately do not provide account access; use the Vercel URL for the full app. Use GitHub Pages only for a redirect to the canonical Vercel site, not a second account host.
 
-The budget, preferences and explicitly recorded purchases stay in browser storage. In-app matches show when the app is open; no background push, email, SMS, sign-in, family sharing or cross-device sync. The offline shell keeps the budget usable, but deliberately does not present cached offers offline. Plain-text backup exports should be kept private. The ledger counts recorded purchases and compares them only against a regular price the household entered for the same items.
+Household data is not stored in browser caches. The service worker only stores the app shell, not offers, personal data or API responses. Account edits only sync when saved. Conflicting edits on two devices are rejected rather than overwriting a newer record. Users can export or clear their household entries. Account deletion and broader support procedures are separate from clearing the ledger.
 
-Before a public rollout, rotate the previously exposed Neon role credential and review historical Git objects separately. This build does not need Neon or any production secret.
+## Maintain price and pack evidence
+
+`public/offers.json` is a manually checked catalogue. The initial records link to the original Shoprite and Checkers Western Cape catalogues, 7–27 December 2026, pages 1 and 7. The app hides expired offers and does not assume the advertised pack is in stock. Check the exact product variant, pack, store coverage, dates and card/multibuy terms before adding anything. Amounts are integer cents; `price` is the full group price for `count` packs. Use no guessed baseline or generic images. Keep a direct retailer/brand pack link where exact match is confirmed. Only bundle product photos with permission or a compatible licence.
+
+The grocery watchlist matches saved categories and exact named packs, not an inferred family profile. Matches update when the app opens or refreshes. There is no background push messaging or retailer API integration yet, so nominate someone to keep the catalogue current before giving the link to families.

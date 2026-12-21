@@ -13,7 +13,8 @@
       "price": 3499,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 1
     },
     {
       "id": "shoprite-crown-oil-20261207",
@@ -28,7 +29,8 @@
       "price": 6999,
       "count": 1,
       "reference": 7999,
-      "loyalty": "Shoprite Xtra Savings"
+      "loyalty": "Shoprite Xtra Savings",
+      "cataloguePage": 1
     },
     {
       "id": "shoprite-frozen-chicken-20261207",
@@ -43,7 +45,8 @@
       "price": 17999,
       "count": 1,
       "reference": 25099,
-      "loyalty": "Shoprite Xtra Savings"
+      "loyalty": "Shoprite Xtra Savings",
+      "cataloguePage": 1
     },
     {
       "id": "shoprite-super-white-5kg-20261207",
@@ -58,7 +61,8 @@
       "price": 4999,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 7
     },
     {
       "id": "shoprite-super-white-10kg-20261207",
@@ -73,7 +77,8 @@
       "price": 8999,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 7
     },
     {
       "id": "shoprite-white-star-bundle-20261207",
@@ -88,7 +93,8 @@
       "price": 17900,
       "count": 2,
       "reference": 26000,
-      "loyalty": "Shoprite Xtra Savings"
+      "loyalty": "Shoprite Xtra Savings",
+      "cataloguePage": 7
     },
     {
       "id": "shoprite-tastic-rice-10kg-20261207",
@@ -103,7 +109,8 @@
       "price": 15999,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 7
     },
     {
       "id": "shoprite-ritebrand-oil-20261207",
@@ -118,7 +125,8 @@
       "price": 13499,
       "count": 1,
       "reference": 14999,
-      "loyalty": "Shoprite Xtra Savings"
+      "loyalty": "Shoprite Xtra Savings",
+      "cataloguePage": 7
     },
     {
       "id": "checkers-tastic-2kg-20261207",
@@ -126,14 +134,15 @@
       "title": "Tastic Long Grain Parboiled White Rice",
       "size": "2 kg",
       "category": "Rice",
-      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec2026/",
+      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec/",
       "scope": "Participating Checkers and Checkers Hyper Western Cape stores, including Cape Town. Excludes Beaufort West, George, Knysna, Mossel Bay, Oudtshoorn and Plettenberg Bay. While stocks last.",
       "from": "2026-12-07",
       "to": "2026-12-27",
       "price": 3499,
       "count": 1,
       "reference": null,
-      "loyalty": "Checkers Xtra Savings"
+      "loyalty": "Checkers Xtra Savings",
+      "cataloguePage": 1
     },
     {
       "id": "checkers-selati-2kg-20261207",
@@ -141,14 +150,15 @@
       "title": "Selati Golden Brown Sugar",
       "size": "2 kg",
       "category": "Sugar",
-      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec2026/7/",
+      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec/7/",
       "scope": "Participating Checkers and Checkers Hyper Western Cape stores, including Cape Town. Excludes Beaufort West, George, Knysna, Mossel Bay, Oudtshoorn and Plettenberg Bay. While stocks last.",
       "from": "2026-12-07",
       "to": "2026-12-27",
       "price": 4799,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 7
     },
     {
       "id": "checkers-sasko-flour-20261207",
@@ -156,14 +166,15 @@
       "title": "Sasko Cake Wheat Flour",
       "size": "2.5 kg",
       "category": "Flour",
-      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec2026/7/",
+      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec/7/",
       "scope": "Participating Checkers and Checkers Hyper Western Cape stores, including Cape Town. Excludes Beaufort West, George, Knysna, Mossel Bay, Oudtshoorn and Plettenberg Bay. While stocks last.",
       "from": "2026-12-07",
       "to": "2026-12-27",
       "price": 3299,
       "count": 1,
       "reference": null,
-      "loyalty": "Checkers Xtra Savings"
+      "loyalty": "Checkers Xtra Savings",
+      "cataloguePage": 7
     },
     {
       "id": "checkers-housebrand-milk-20261207",
@@ -171,14 +182,15 @@
       "title": "Housebrand Full Cream UHT Long Life Milk",
       "size": "6 × 1 L per pack",
       "category": "Milk",
-      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec2026/7/",
+      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec/7/",
       "scope": "Participating Checkers and Checkers Hyper Western Cape stores, including Cape Town. Excludes Beaufort West, George, Knysna, Mossel Bay, Oudtshoorn and Plettenberg Bay. While stocks last.",
       "from": "2026-12-07",
       "to": "2026-12-27",
       "price": 9799,
       "count": 1,
       "reference": null,
-      "loyalty": null
+      "loyalty": null,
+      "cataloguePage": 7
     },
     {
       "id": "checkers-quality-street-20261207",
@@ -186,14 +198,15 @@
       "title": "Nestlé Quality Street assorted chocolates",
       "size": "300 g",
       "category": "Other",
-      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec2026/",
+      "source": "https://specials.checkers.co.za/deals/wccheckersmidmonth07dec27dec/",
       "scope": "Participating Checkers and Checkers Hyper Western Cape stores, including Cape Town. Excludes Beaufort West, George, Knysna, Mossel Bay, Oudtshoorn and Plettenberg Bay. While stocks last.",
       "from": "2026-12-07",
       "to": "2026-12-27",
       "price": 9999,
       "count": 1,
       "reference": 12999,
-      "loyalty": "Checkers Xtra Savings"
+      "loyalty": "Checkers Xtra Savings",
+      "cataloguePage": 1
     }
   ]
 }

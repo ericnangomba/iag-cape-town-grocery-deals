@@ -8,13 +8,20 @@
     "build": "tsc --noEmit && vite build && node scripts/stamp-build.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "verify": "npm test && npm run build"
+    "verify": "npm test && npm run build",
+    "db:migrate": "node --experimental-strip-types server/migrate.ts",
+    "test:accounts": "node --experimental-strip-types server/accounts.integration.ts"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.6",
+    "better-auth": "^1.7.31",
+    "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "typescript": "^5.6.3",
