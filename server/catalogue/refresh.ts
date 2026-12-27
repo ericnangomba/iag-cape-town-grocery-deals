@@ -4,7 +4,7 @@ import {SOURCES,MAKRO_DOCUMENT,discover,publicRead,SourceError,digest} from './s
 import type {Source,Fetcher} from './sources.ts';
 import {approvedFeed} from './feed.ts';
 import {parseMakroPdf} from './makro.ts';
-import {store,key,expired,checkedState} from './state.ts';
+import {store,key,expired,checkedState,retainEditions} from './state.ts';
 import type {State} from './state.ts';
 export async function inspect(source:Source,prior:State|null,now:string,fetcher:Fetcher=fetch):Promise<State>{
  const day=localDay(new Date(now));
@@ -12,7 +12,7 @@ export async function inspect(source:Source,prior:State|null,now:string,fetcher:
  // A licensed exact data feed can publish for any of the six retailers.
  try {
   const feed=await approvedFeed(source,now,fetcher);
-  if(feed){return {...initial,state:'verified',detail:'Authorized structured feed accepted',publishedAt:now,offers:feed.offers,evidence:{url:source.index,sha256:feed.sha256}};}
+  if(feed){return {...initial,state:'verified',detail:'Authorized structured feed accepted',publishedAt:now,offers:retainEditions(initial.offers,feed.offers,day),evidence:{url:source.index,sha256:feed.sha256}};}
  }catch{initial.detail='Authorized feed rejected or unavailable';initial.state='review';return initial;}
  // Independent retailer state. Access denial is a pause, not evidence of a sale.
  try{initial.candidates=await discover(source,fetcher);}
@@ -33,7 +33,9 @@ export async function inspect(source:Source,prior:State|null,now:string,fetcher:
   }catch(e){initial.detail=e instanceof SourceError?e.code:'unrecognised PDF or expired period';}
  }
  if(verified.length){
-  initial.offers=verified;initial.evidence=evidence;initial.publishedAt=now;initial.state='verified';initial.detail='Exact supported PDF cells accepted';
+  try{initial.offers=retainEditions(initial.offers,verified,day);}
+  catch{initial.state='review';initial.detail='Edition conflict or retention limit; previous dated offers retained';return initial;}
+  initial.evidence=evidence;initial.publishedAt=now;initial.state='verified';initial.detail='Exact supported PDF cells accepted';
  }else {if(initial.detail==='access_blocked'){initial.state='unavailable';}else{initial.state='review';initial.detail='No current verified PDF cells; previous dated offers retained';}}
  return initial;
 }
