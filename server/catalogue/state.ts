@@ -13,16 +13,24 @@ export const key=(shop:Shop)=>shop.toLowerCase().replace(/[^a-z]+/g,'-');
 export const store=()=>getStore({name:'iag-catalogue-v1',consistency:'strong'});
 const base=validateOffers(seed);
 export const expired=(o:Offer,day:string)=>o.to<day;
+const offerKey=(o:Offer)=>[o.shop,packKey(o),o.count,o.loyalty??''].join('|');
+// Keep dated editions until expiry; the newer verified batch wins for the
+// same edition, including corrections to its price or closing date.
+export function retainEditions(previous:Offer[],incoming:Offer[],day:string) {
+ const chosen=new Map<string,Offer>();
+ for(const o of [...previous,...incoming])if(!expired(o,day))chosen.set(offerKey(o)+'|'+o.from,o);
+ return validateOffers({offers:[...chosen.values()]});
+}
 export function mergeCatalogue(states:State[],day:string) {
  // A rejected or unavailable feed must not wipe other stores. Retain known dated
  // editions and prefer the latest verified exact shop + pack + terms.
  const entries=[...base,...states.flatMap(s=>s.offers)];
  const chosen=new Map<string,Offer>();
  for(const o of entries){
-  if(expired(o,day))continue;
-  const k=[o.shop,packKey(o),o.count,o.loyalty??''].join('|');
+  if(o.from>day||expired(o,day))continue;
+  const k=offerKey(o);
   const current=chosen.get(k);
-  if(!current||o.from>current.from||o.from===current.from&&o.to>current.to)chosen.set(k,o);
+  if(!current||o.from>=current.from)chosen.set(k,o);
  }
  return validateOffers({offers:[...chosen.values()]});
 }
