@@ -12,7 +12,7 @@ export const SOURCES = [
 export type Source = typeof SOURCES[number];
 export type Shop = Source['shop'];
 export const MAKRO_DOCUMENT = 'https://business.makro.co.za/sys-master/root/h6c/h4a/30621104504862/MAKRO%20Q4_M4L_Digital%20Broadsheet_2026.pdf';
-export const BOT = 'IAGCatalogueReader/1.0 (+https://iagcapetowngrocerydeals.netlify.app/)';
+export const BOT = 'IAGCatalogueReader/1.0 (+https://github.com/ericnangomba/iag-cape-town-grocery-deals)';
 export type Fetcher=typeof fetch;
 export const digest=(data:Uint8Array|string)=>createHash('sha256').update(data).digest('hex');
 export function allowedUrl(value:string,domain:string){
