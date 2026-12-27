@@ -20,4 +20,10 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
-  external_node_modules = ["pg"]
+  external_node_modules = ["pg", "pdfjs-dist"]
+
+[[redirects]]
+  from = "/offers.json"
+  to = "/.netlify/functions/catalogue"
+  status = 200
+  force = true

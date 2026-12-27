@@ -8,7 +8,7 @@ const retailers = [
  ['Shoprite','https://www.shoprite.co.za/specials','shoprite'],
  ['Checkers','https://www.checkers.co.za/specials','checkers'],
  ['SPAR','https://www.spar.co.za/regional-specials/WC','spar'],
- ['Makro','https://www.makro.co.za/','makro'],
+ ['Makro','https://www.makro.co.za/catalogues-store','makro'],
  ['Pick n Pay','https://www.pnp.co.za/catalogues','pnp'],
  ['Boxer','https://www.boxer.co.za/promotions/western-cape/superstores','boxer'],
 ] as const;
@@ -50,6 +50,7 @@ export function App(){
  const [h,setH]=useState(EMPTY),[revision,setRevision]=useState<number|null>(null),[account,setAccount]=useState<'checking'|'guest'|'unavailable'|'private'>('checking'),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false);
  const [guestCards,setGuestCards]=useState<string[]>([]);
  const [offers,setOffers]=useState<Offer[]>([]),[status,setStatus]=useState<'loading'|'ready'|'unavailable'>('loading');
+ const [sourceHealth,setSourceHealth]=useState<{shop:string;checkedAt:string|null;state:string;offers:number}[]>([]);
  const [day,setDay]=useState(localDay),[month,setMonth]=useState(localDay().slice(0,7));
  const [filter,setFilter]=useState<Category|''>(''),[shop,setShop]=useState(''),[only,setOnly]=useState(false),[search,setSearch]=useState('');
  const [department,setDepartment]=useState(''),[sort,setSort]=useState('featured'),[limit,setLimit]=useState(20),[expanded,setExpanded]=useState('');
@@ -108,11 +109,11 @@ export function App(){
      const timeout=window.setTimeout(()=>ac.abort(),8000);
      setDay(localDay());
      try{const res=await fetch(base+'offers.json',{cache:'no-store',signal:ac.signal});if(!res.ok)throw Error();
-       const v=validateOffers(await res.json());if(live&&req===ac){setOffers(v);setStatus('ready');}
-     }catch{if(live&&req===ac){setOffers([]);setStatus('unavailable');}}
+       const data=await res.json();const v=validateOffers(data);if(live&&req===ac){setOffers(v);setSourceHealth(Array.isArray(data.sources)?data.sources.filter((x:unknown)=>!!x&&typeof x==='object'&&'shop'in x&&retailers.some(([name])=>name===x.shop)&&'checkedAt'in x&&(x.checkedAt===null||typeof x.checkedAt==='string'&&Number.isFinite(Date.parse(x.checkedAt)))&&'state'in x&&typeof x.state==='string'&&'offers'in x&&typeof x.offers==='number'):[]);setStatus('ready');}
+     }catch{if(live&&req===ac){setOffers([]);setSourceHealth([]);setStatus('unavailable');}}
      finally{window.clearTimeout(timeout);}
    }
-   function offline(){req?.abort();req=undefined;setDay(localDay());setOffers([]);setStatus('unavailable');}
+   function offline(){req?.abort();req=undefined;setDay(localDay());setOffers([]);setSourceHealth([]);setStatus('unavailable');}
    const tick=window.setInterval(()=>{setDay(localDay());},15_000);
    const refreshTimer=window.setInterval(refresh,300_000);
    window.addEventListener('online',refresh);window.addEventListener('offline',offline); window.addEventListener('focus',refresh);
@@ -226,7 +227,9 @@ export function App(){
  </article>;})}</div>
  {status==='ready'&&!groups.length&&<div className="market-empty"><h3>{active.length?'No offers match these filters':'No current offers in this edition'}</h3>{active.length?<button type="button" className="btn btn-secondary" onClick={clear}>Clear filters</button>:<p>Check retailer catalogues for the newest specials.</p>}</div>}
  {groups.length>limit&&<button type="button" className="market-load" onClick={()=>setLimit(limit+20)}>Show more products</button>}
- <p className="family-links">{shops.map(([s,u])=><a key={s} href={u} target="_blank" rel="noreferrer">{s} catalogues</a>)}</p></section>
+ <p className="market-source-note">Official retailer catalogues · links remain available even when no prices are confirmed.</p>
+ <p className="family-links">{retailers.map(([s,u])=><a key={s} href={u} target="_blank" rel="noreferrer">{s} catalogues</a>)}</p>
+ {sourceHealth.length>0&&<details className="family-note"><summary>Automatic catalogue checks</summary><ul>{sourceHealth.map(x=><li key={x.shop}>{x.shop}: {x.checkedAt?new Intl.DateTimeFormat('en-ZA',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Johannesburg'}).format(new Date(x.checkedAt)):'Not checked yet'} · {x.state==='verified'?'Supported source verified':x.state==='review'?'New prices not confirmed':x.state==='unavailable'?'Source unavailable':'Awaiting check'} · {x.offers} current offers</li>)}</ul></details>}</section>
  <section className="family-panel" id="basket"><h2>Planned basket</h2><p className="family-note">This is an estimate, not a purchase. Loyalty deals are excluded until you confirm you have the card.</p>
  {!lines.length&&<p>No items added.</p>}{lines.map(line=>{const {id,title,size,shop,quantity:n,o,q}=line, listed=h.monthlyItems.some(item=>item.pack&&packKey(item.pack)===packKey(line));return <div className="family-row family-basket-row" key={id}>
  <span><strong>{title}</strong> · {size} · {n} {n===1?'pack':'packs'}<br/><small>{shop} · {q?money(q.paid):o?'Not included in total':status!=='ready'?'Price not checked':'Offer no longer current'}</small></span>
@@ -234,7 +237,7 @@ export function App(){
  {privateView&&<button type="button" className="btn btn-secondary" disabled={busy||listed||h.monthlyItems.length>=200} onClick={()=>addMonthlyFromBasket(line)}>{listed?'On monthly list':'Add to monthly list'}</button>}</div>
  </div>;})}
  {[...new Set(lines.map(l=>l.o?.loyalty).filter((x):x is string=>!!x))].map(c=><label className="family-check" key={c}><input type="checkbox" checked={cards.includes(c)} disabled={busy} onChange={()=>{const next=cards.includes(c)?cards.filter(x=>x!==c):[...cards,c];if(privateView)update(v=>({...v,cards:next}));else setGuestCards(next);}}/> I have {c}</label>)}
- <p className="family-total">Eligible offer total: {money(total)}{lines.some(l=>!l.q)&&' · some items excluded'}</p>
+ <p className="family-total">{lines.length>0&&!lines.some(l=>l.q)?'No current eligible prices for these items':`Eligible offer total: ${money(total)}`}{lines.some(l=>!l.q)&&` · ${lines.filter(l=>!l.q).length} unpriced ${lines.filter(l=>!l.q).length===1?'line':'lines'} excluded`}</p>
  {privateView?<><p className="family-note" role="status">{busy?'Saving to your account…':dirty?saveFailed?'Not saved. Retry in Household budget.':'Changes waiting to save.':'Your basket is saved to your account.'}</p>
  {guestBasket.some(line=>!basket.some(saved=>saved.id===line.id))&&<button type="button" className="btn btn-secondary" disabled={busy} onClick={addGuestBasket}>Copy this device’s guest basket</button>}</>:account!=='checking'&&<p className="family-note">{guestStorageError?'This browser could not save your basket.':<>Guest baskets stay on this device. <a href="#budget">Sign in</a> to keep a private basket across devices.</>}</p>}</section>
   {account==='checking'?<section className="family-panel" id="budget"><p role="status">Checking household access…</p></section>:!privateView?<Account onSignIn={loadAccount} unavailable={account==='unavailable'}/>:<section className="family-panel" id="budget"><h2>Household budget</h2><p className="family-note">This is your private account. Nothing is shared with the church or other households.</p>

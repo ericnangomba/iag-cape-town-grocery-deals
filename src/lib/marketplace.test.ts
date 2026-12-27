@@ -17,7 +17,8 @@ describe('Western Cape catalogue',()=>{
   expect(quote(spar,2,false)).toBeNull();
   expect(quote(spar,2,true)?.paid).toBe(4800);
   expect(activeOffers(offers,'2026-12-28').every(x=>x.shop==='Makro')).toBe(true);
-  expect(activeOffers(offers,'2026-12-29')).toHaveLength(0);
+  expect(activeOffers(offers,'2026-12-29')).toHaveLength(5);
+  expect(activeOffers(offers,'2027-01-25')).toHaveLength(0);
  });
  it('rejects source substitutions outside the narrowly allowed retailer catalogue',()=>{
   const pnp=offers.find(x=>x.shop==='Pick n Pay')!;
