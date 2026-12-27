@@ -4,7 +4,7 @@ import {validateOffers,restoreBasket,activeOffers} from '../../src/lib/household
 import {SOURCES,discoverLinks,publicRead,MAKRO_DOCUMENT} from './sources.ts';
 import {parseVerifiedCells,parseMakroCover} from './makro.ts';
 import {validateFeed} from './feed.ts';
-import {mergeCatalogue,checkedState,publicHealth} from './state.ts';
+import {mergeCatalogue,checkedState,publicHealth,retainEditions} from './state.ts';
 import {inspect} from './refresh.ts';
 const makro=SOURCES.find(s=>s.shop==='Makro')!;
 const shoprite=SOURCES[0];
@@ -54,6 +54,24 @@ describe('automatic catalogue',()=>{
   const basket=restoreBasket([{id:old.id,title:old.title,size:old.size,shop:old.shop,quantity:2}]);
   expect(basket[0].quantity).toBe(2);
   expect(activeOffers(mergeCatalogue([s],'2026-12-29'),'2026-12-29').some(x=>x.id===old.id)).toBe(false);
+ });
+ it('keeps the current edition until a verified future successor starts, then expires it',()=>{
+  const future={...old,id:'future-rice',from:'2026-12-28',to:'2027-01-08',price:3899};
+  const state={shop:shoprite.shop,checkedAt:now,state:'verified' as const,detail:'verified',candidates:[],publishedAt:now,offers:[future]};
+  const key=(o:typeof old)=>o.title===old.title&&o.shop===old.shop&&o.size===old.size&&o.count===old.count;
+  expect(mergeCatalogue([state],'2026-12-27').filter(key)).toEqual([old]);
+  expect(mergeCatalogue([state],'2026-12-28').filter(key)).toEqual([future]);
+  expect(mergeCatalogue([state],'2027-01-09').filter(key)).toEqual([]);
+ });
+ it('prefers a verified identical-date correction to seed and retains a current dynamic edition',()=>{
+  const correction={...old,id:'corrected-rice',price:old.price-100};
+  const future={...old,id:'future-rice',from:'2026-12-28',to:'2027-01-08',price:3899};
+  const state={shop:shoprite.shop,checkedAt:now,state:'verified' as const,detail:'verified',candidates:[],publishedAt:now,offers:retainEditions([correction],[future],'2026-12-27')};
+  expect(state.offers).toEqual([correction,future]);
+  expect(mergeCatalogue([state],'2026-12-27').find(o=>o.id===correction.id)).toEqual(correction);
+  expect(mergeCatalogue([state],'2026-12-27').some(o=>o.id===old.id)).toBe(false);
+  expect(mergeCatalogue([state],'2026-12-28').find(o=>o.id===future.id)).toEqual(future);
+  expect(retainEditions(state.offers,[{...future,price:3799}],'2026-12-28')).toEqual([{...future,price:3799}]);
  });
  it('accepts a fresh authorized Western Cape feed and rejects wrong region, loyalty/source substitution and stale data',()=>{
   const f={retailer:shoprite.shop,region:'Western Cape',currency:'ZAR',issuedAt:now,complete:true,offers:[renewed]};
